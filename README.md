@@ -63,3 +63,5 @@ Ensure your `appsettings.json` has the correct `ConnectionStrings` and `Jwt` set
   "Audience": "InventoryTrackerUsers"
 }
 ```
+
+Video :- https://drive.google.com/file/d/1k4gB0acpYx9FKZp-hEw5Wb_LkORhEkMm/view?usp=sharing
