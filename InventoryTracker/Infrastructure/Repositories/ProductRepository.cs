@@ -18,7 +18,17 @@ namespace InventoryTracker.Infrastructure.Repositories
         public async Task<List<Product>> GetByVendorAsync(int vendorUserId)
         {
             return await _context.Products
+                .Include(p => p.Inventories)
+                .ThenInclude(i => i.Warehouse)
                 .Where(p => p.VendorUserId == vendorUserId)
+                .ToListAsync();
+        }
+
+        public async Task<List<Product>> GetAllAsync()
+        {
+            return await _context.Products
+                .Include(p => p.Inventories)
+                .ThenInclude(i => i.Warehouse)
                 .ToListAsync();
         }
 
@@ -38,5 +48,15 @@ namespace InventoryTracker.Infrastructure.Repositories
                 .FirstOrDefaultAsync(p => p.SKU == sku);
         }
 
+        public async Task<Product?> GetByIdAsync(int id)
+        {
+            return await _context.Products.FindAsync(id);
+        }
+
+        public async Task UpdateAsync(Product product)
+        {
+            _context.Products.Update(product);
+            await Task.CompletedTask;
+        }
     }
 }

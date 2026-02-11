@@ -138,6 +138,41 @@ namespace InventoryTracker.Application.Services
             await _inventoryRepo.SaveChangesAsync();
         }
         
-        
+        public async Task<VendorPerformanceDto> GetVendorPerformanceAsync(int vendorUserId)
+        {
+            var movements = await _movementRepo.GetAllAsync(); // Needs optimization for real app
+            var vendorMovements = movements.Where(m => m.Product.VendorUserId == vendorUserId).ToList();
+
+            return new VendorPerformanceDto
+            {
+                TotalMovements = vendorMovements.Count,
+                TotalStockIn = vendorMovements.Count(m => m.MovementType == StockMovementType.StockIn),
+                TotalStockOut = vendorMovements.Count(m => m.MovementType == StockMovementType.StockOut)
+            };
+        }
+
+        public async Task<List<StockMovementDto>> GetRecentMovementsAsync()
+        {
+            var movements = await _movementRepo.GetAllAsync();
+            
+            return movements.OrderByDescending(m => m.CreatedAt)
+                .Take(10)
+                .Select(m => new StockMovementDto
+                {
+                    Id = m.Id,
+                    ProductId = m.ProductId,
+                    ProductName = m.Product.Name,
+                    SKU = m.Product.SKU,
+                    WarehouseId = m.MovementType == StockMovementType.StockOut ? m.FromWarehouseId!.Value : m.ToWarehouseId!.Value,
+                    WarehouseName = m.MovementType == StockMovementType.StockOut ? m.FromWarehouse!.Name : m.ToWarehouse!.Name,
+                    TargetWarehouseId = m.ToWarehouseId,
+                    TargetWarehouseName = m.ToWarehouse?.Name,
+                    Quantity = m.Quantity,
+                    MovementType = m.MovementType.ToString(),
+                    CreatedAt = m.CreatedAt,
+                    CreatedBy = m.CreatedByUser.Name
+                })
+                .ToList();
+        }
     }
 }

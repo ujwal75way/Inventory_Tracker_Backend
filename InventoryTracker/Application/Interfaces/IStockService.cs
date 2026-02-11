@@ -7,6 +7,7 @@ namespace InventoryTracker.Application.Interfaces
     {
         
         Task ProcessStockAsync(StockRequestDto dto, int userId);
-        
+        Task<VendorPerformanceDto> GetVendorPerformanceAsync(int vendorUserId);
+        Task<List<StockMovementDto>> GetRecentMovementsAsync();
     }
 }

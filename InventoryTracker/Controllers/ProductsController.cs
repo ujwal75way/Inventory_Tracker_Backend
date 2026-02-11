@@ -8,7 +8,7 @@ namespace InventoryTracker.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Vendor")]
+    [Authorize(Roles = "Vendor,WarehouseManager")]
     public class ProductsController : ControllerBase
     {
         private readonly IProductService _service;
@@ -16,6 +16,20 @@ namespace InventoryTracker.Controllers
         public ProductsController(IProductService service)
         {
             _service = service;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            try
+            {
+                var result = await _service.GetAllAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpPost]
@@ -45,6 +59,20 @@ namespace InventoryTracker.Controllers
                 var result = await _service.GetMyProductsAsync(userId);
 
                 return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+        [HttpPatch("{id}/price")]
+        public async Task<IActionResult> UpdatePrice(int id, [FromBody] decimal newPrice)
+        {
+            try
+            {
+                var userId = int.Parse(User.FindFirst("userId")!.Value);
+                await _service.UpdatePriceAsync(id, newPrice, userId);
+                return Ok(new { message = "Price updated successfully" });
             }
             catch (Exception ex)
             {

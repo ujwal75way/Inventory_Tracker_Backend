@@ -7,10 +7,12 @@ namespace InventoryTracker.Application.Services
     public class InventoryService : IInventoryService
     {
         private readonly IInventoryRepository _repository;
+        private readonly IProductRepository _productRepository;
 
-        public InventoryService(IInventoryRepository repository)
+        public InventoryService(IInventoryRepository repository, IProductRepository productRepository)
         {
             _repository = repository;
+            _productRepository = productRepository;
         }
 
         public async Task<List<InventoryViewDto>> GetAllAsync(
@@ -20,21 +22,51 @@ namespace InventoryTracker.Application.Services
             int page = 1,
             int pageSize = 10)
         {
+            var allProducts = await _productRepository.GetAllAsync();
             var inventories = await _repository.GetAllWithDetailsAsync();
 
-            var result = inventories.Select(data => new InventoryViewDto
+            var result = new List<InventoryViewDto>();
+
+            foreach (var product in allProducts)
             {
-                ProductId = data.ProductId,
-                ProductName = data.Product.Name,
-                SKU = data.Product.SKU,
-                Category = data.Product.Category,
-                WarehouseId = data.WarehouseId,
-                WarehouseName = data.Warehouse.Name,
-                Quantity = data.Quantity,
-                ReorderLevel = data.Product.ReorderLevel,
-                IsOutOfStock = data.Quantity == 0,
-                IsLowStock = data.Quantity > 0 && data.Quantity <= data.Product.ReorderLevel
-            }).ToList();
+                if (product.Inventories.Any())
+                {
+                    foreach (var inv in product.Inventories)
+                    {
+                        result.Add(new InventoryViewDto
+                        {
+                            ProductId = product.Id,
+                            ProductName = product.Name,
+                            SKU = product.SKU,
+                            Category = product.Category,
+                            WarehouseId = inv.WarehouseId,
+                            WarehouseName = inv.Warehouse.Name,
+                            Quantity = inv.Quantity,
+                            ReorderLevel = product.ReorderLevel,
+                            IsOutOfStock = inv.Quantity == 0,
+                            IsLowStock = inv.Quantity > 0 && inv.Quantity <= product.ReorderLevel
+                        });
+                    }
+                }
+                else
+                {
+                    // For products with no inventory, show as out of stock in "No Warehouse" or similar
+                    // Actually, let's just add one entry with 0 quantity if it has no inventories at all
+                    result.Add(new InventoryViewDto
+                    {
+                        ProductId = product.Id,
+                        ProductName = product.Name,
+                        SKU = product.SKU,
+                        Category = product.Category,
+                        WarehouseId = 0,
+                        WarehouseName = "N/A",
+                        Quantity = 0,
+                        ReorderLevel = product.ReorderLevel,
+                        IsOutOfStock = true,
+                        IsLowStock = false
+                    });
+                }
+            }
 
 
             if (!string.IsNullOrWhiteSpace(search))

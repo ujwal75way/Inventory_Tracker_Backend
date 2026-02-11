@@ -20,5 +20,9 @@ namespace InventoryTracker.Domain.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public int CreatedByUserId { get; set; }
+        public User CreatedByUser { get; set; } = null!;
+
+        public Warehouse? FromWarehouse { get; set; }
+        public Warehouse? ToWarehouse { get; set; }
     }
 }

@@ -67,15 +67,10 @@ namespace InventoryTracker.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<int?>("VendorId")
-                        .HasColumnType("int");
-
                     b.Property<int>("VendorUserId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("VendorId");
 
                     b.HasIndex("VendorUserId");
 
@@ -111,7 +106,13 @@ namespace InventoryTracker.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("FromWarehouseId");
+
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ToWarehouseId");
 
                     b.ToTable("StockMovements");
                 });
@@ -140,26 +141,6 @@ namespace InventoryTracker.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
-                });
-
-            modelBuilder.Entity("InventoryTracker.Domain.Entities.Vendor", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<string>("CompanyName")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Vendors");
                 });
 
             modelBuilder.Entity("InventoryTracker.Domain.Entities.Warehouse", b =>
@@ -202,10 +183,6 @@ namespace InventoryTracker.Migrations
 
             modelBuilder.Entity("InventoryTracker.Domain.Entities.Product", b =>
                 {
-                    b.HasOne("InventoryTracker.Domain.Entities.Vendor", null)
-                        .WithMany("Products")
-                        .HasForeignKey("VendorId");
-
                     b.HasOne("InventoryTracker.Domain.Entities.User", "VendorUser")
                         .WithMany()
                         .HasForeignKey("VendorUserId")
@@ -217,34 +194,40 @@ namespace InventoryTracker.Migrations
 
             modelBuilder.Entity("InventoryTracker.Domain.Entities.StockMovement", b =>
                 {
+                    b.HasOne("InventoryTracker.Domain.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryTracker.Domain.Entities.Warehouse", "FromWarehouse")
+                        .WithMany()
+                        .HasForeignKey("FromWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("InventoryTracker.Domain.Entities.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Product");
-                });
-
-            modelBuilder.Entity("InventoryTracker.Domain.Entities.Vendor", b =>
-                {
-                    b.HasOne("InventoryTracker.Domain.Entities.User", "User")
+                    b.HasOne("InventoryTracker.Domain.Entities.Warehouse", "ToWarehouse")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ToWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("User");
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("FromWarehouse");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ToWarehouse");
                 });
 
             modelBuilder.Entity("InventoryTracker.Domain.Entities.Product", b =>
                 {
                     b.Navigation("Inventories");
-                });
-
-            modelBuilder.Entity("InventoryTracker.Domain.Entities.Vendor", b =>
-                {
-                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("InventoryTracker.Domain.Entities.Warehouse", b =>

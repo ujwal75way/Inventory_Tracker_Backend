@@ -7,7 +7,7 @@ namespace InventoryTracker.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "WarehouseManager")]
+    [Authorize]
     public class StockController : ControllerBase
     {
         private readonly IStockService _service;
@@ -18,6 +18,7 @@ namespace InventoryTracker.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "WarehouseManager")]
         public async Task<IActionResult> ProcessStock(StockRequestDto dto)
         {
             try
@@ -35,6 +36,35 @@ namespace InventoryTracker.Controllers
         }
         
         
+        [HttpGet("vendor-performance")]
+        [Authorize(Roles = "Vendor")]
+        public async Task<IActionResult> GetVendorPerformance()
+        {
+            try
+            {
+                var userId = int.Parse(User.FindFirst("userId")!.Value);
+                var result = await _service.GetVendorPerformanceAsync(userId);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
 
+        [HttpGet("recent")]
+        [Authorize(Roles = "WarehouseManager")]
+        public async Task<IActionResult> GetRecentMovements()
+        {
+            try
+            {
+                var result = await _service.GetRecentMovementsAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }

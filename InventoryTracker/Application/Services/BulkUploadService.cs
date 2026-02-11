@@ -110,5 +110,28 @@ namespace InventoryTracker.Application.Services
 
             return result;
         }
+        public byte[] GenerateSampleFile()
+        {
+            using var package = new ExcelPackage();
+            var worksheet = package.Workbook.Worksheets.Add("Stock Upload");
+
+            // Headers
+            worksheet.Cells[1, 1].Value = "SKU";
+            worksheet.Cells[1, 2].Value = "From Warehouse";
+            worksheet.Cells[1, 3].Value = "To Warehouse (Transfer Only)";
+            worksheet.Cells[1, 4].Value = "Quantity";
+            worksheet.Cells[1, 5].Value = "Movement Type (StockIn/StockOut/Transfer)";
+
+            // Sample Data
+            worksheet.Cells[2, 1].Value = "SKU001";
+            worksheet.Cells[2, 2].Value = "Main Warehouse";
+            worksheet.Cells[2, 3].Value = "";
+            worksheet.Cells[2, 4].Value = 10;
+            worksheet.Cells[2, 5].Value = "StockIn";
+
+            worksheet.Cells.AutoFitColumns();
+
+            return package.GetAsByteArray();
+        }
     }
 }

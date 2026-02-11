@@ -32,5 +32,18 @@ namespace InventoryTracker.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
+        [HttpGet("sample")]
+        public IActionResult GetSample()
+        {
+            try
+            {
+                var fileBytes = _service.GenerateSampleFile();
+                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Inventory_Sample.xlsx");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }
